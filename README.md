@@ -7,10 +7,14 @@ A responsive task and project dashboard built with React, Vite, and Zod.
 ```powershell
 npm install
 Copy-Item .env.example .env
-npm run dev
+npm run warrior
 ```
 
-The dashboard system banner is configured with `VITE_SYSTEM_STATUS` (`operational`, `degraded`, or `maintenance`) and `VITE_SYSTEM_MESSAGE` in `.env`.
+The Tasks, Analytics, and Settings pages are available from the workspace navigation. Analytics also loads five public sample tasks from JSONPlaceholder. This is a read-only request; no account details or API keys are sent.
+
+If Vite reports that another process is already running, first use that server or stop it from its original terminal with `Ctrl+C`. If the reported PID is not a Vite process and its listed port is not listening, check for a stale lock record in `node_modules/.vite/lock` and remove only the record that matches the old process. Avoid `--bypass-lock` unless you intentionally want to run a second server.
+
+The optional dashboard system banner can be configured with `VITE_SYSTEM_STATUS` (`operational`, `degraded`, or `maintenance`) and `VITE_SYSTEM_MESSAGE` in `.env`.
 
 ## Available scripts
 

@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { Activity, BarChart3, Check, Plus, Settings } from 'lucide-react'
+import AnalyticsPage from './components/AnalyticsPage.jsx'
 import Navbar from './components/Navbar.jsx'
 import TaskCard from './components/TaskCard.jsx'
 import TaskForm from './components/TaskForm.jsx'
@@ -61,21 +62,28 @@ const initialTasks = [
 ]
 
 const filters = ['All tasks', 'In progress', 'To do', 'Completed']
+const pages = [
+  { id: 'tasks', label: 'Tasks', icon: Check },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'settings', label: 'Settings', icon: Settings },
+]
 
 function App() {
   const [tasks, setTasks] = useState(initialTasks)
   const [activeFilter, setActiveFilter] = useState('All tasks')
   const [search, setSearch] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const [page, setPage] = useState('tasks')
+  const normalizedSearch = search.trim().toLowerCase()
+  const visibleTasks = tasks.filter((task) => {
+    const matchesFilter = activeFilter === 'All tasks' || task.status === activeFilter
+    const taskText = `${task.title} ${task.project} ${task.description}`.toLowerCase()
+    const matchesSearch = taskText.includes(normalizedSearch)
+    return matchesFilter && matchesSearch
+  })
 
-  const visibleTasks = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase()
-    return tasks.filter((task) => {
-      const matchesFilter = activeFilter === 'All tasks' || task.status === activeFilter
-      const matchesSearch = !normalizedSearch || `${task.title} ${task.project} ${task.description}`.toLowerCase().includes(normalizedSearch)
-      return matchesFilter && matchesSearch
-    })
-  }, [activeFilter, search, tasks])
+  const completedTasks = tasks.filter((task) => task.status === 'Completed').length
+  const inProgressTasks = tasks.filter((task) => task.status === 'In progress').length
 
   function createTask(taskDetails) {
     setTasks((currentTasks) => [
@@ -104,60 +112,115 @@ function App() {
 
   return (
     <div className="app-shell">
-      <Navbar
-        onSearch={setSearch}
-      />
+      <Navbar onSearch={setSearch} />
       <div className="workspace-layout">
         <aside className="vertical-navbar">
-          <p className="vertical-navbar-heading">TASKS</p>
-          <nav aria-label="Task status filters">
-            {filters.map((filter) => (
+          <p className="vertical-navbar-heading">WORKSPACE</p>
+          <nav aria-label="Workspace pages">
+            {pages.map(({ id, label, icon: Icon }) => (
               <button
-                key={filter}
+                key={id}
                 type="button"
-                className={`vertical-navbar-link${activeFilter === filter ? ' vertical-navbar-active' : ''}`}
-                onClick={() => setActiveFilter(filter)}
-                aria-pressed={activeFilter === filter}
+                className={`vertical-navbar-link${page === id ? ' vertical-navbar-active' : ''}`}
+                onClick={() => setPage(id)}
+                aria-pressed={page === id}
               >
-                {filter}
+                <Icon size={17} />
+                <span>{label}</span>
               </button>
             ))}
           </nav>
         </aside>
-        <main className="main-content">
-          <section className="page-content">
-            <div className="welcome-row">
-              <div>
-                <h1>My Tasks</h1>
-                <p className="welcome-subtitle">Add tasks and keep track of them.</p>
-              </div>
-              <button className="button button-primary create-button" onClick={() => setIsFormOpen(true)}>
-                <Plus size={18} strokeWidth={2.5} />
-                <span>New task</span>
-              </button>
-            </div>
 
-            <section className="tasks-section">
-              <div className="section-heading">
+        <main className="main-content">
+          {page === 'tasks' && (
+            <section className="page-content">
+              <div className="welcome-row">
                 <div>
+                  <h1>My Tasks</h1>
+                  <p className="welcome-subtitle">Add tasks and keep track of them.</p>
+                </div>
+                <button className="button button-primary create-button" onClick={() => setIsFormOpen(true)}>
+                  <Plus size={18} strokeWidth={2.5} />
+                  <span>New task</span>
+                </button>
+              </div>
+
+              <section className="tasks-section">
+                <div className="section-heading">
                   <h2>{activeFilter} ({visibleTasks.length})</h2>
                 </div>
-              </div>
-              <div className="task-list">
-                {visibleTasks.length > 0 ? visibleTasks.map((task) => (
-                  <TaskCard key={task.id} task={task} onToggleStatus={toggleTaskStatus} />
-                )) : (
-                  <div className="empty-state">
-                    <h3>No tasks found</h3>
-                    <p>Try another filter or add a new task.</p>
-                    <button className="button button-primary" onClick={() => setIsFormOpen(true)}>
-                      <Plus size={17} /> Add task
-                    </button>
+                <div className="task-toolbar">
+                  <div className="task-filters" aria-label="Filter tasks">
+                    {filters.map((filter) => (
+                      <button
+                        key={filter}
+                        type="button"
+                        className={`filter-button${activeFilter === filter ? ' is-active' : ''}`}
+                        onClick={() => setActiveFilter(filter)}
+                        aria-pressed={activeFilter === filter}
+                      >
+                        {filter}
+                      </button>
+                    ))}
                   </div>
-                )}
-              </div>
+                </div>
+                <div className="task-list">
+                  {visibleTasks.length > 0 ? visibleTasks.map((task) => (
+                    <TaskCard key={task.id} task={task} onToggleStatus={toggleTaskStatus} />
+                  )) : (
+                    <div className="empty-state">
+                      <h3>No tasks found</h3>
+                      <p>Try another filter or add a new task.</p>
+                      <button className="button button-primary" onClick={() => setIsFormOpen(true)}>
+                        <Plus size={17} /> Add task
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
             </section>
-          </section>
+          )}
+
+          {page === 'analytics' && (
+            <AnalyticsPage
+              taskCount={tasks.length}
+              completedTasks={completedTasks}
+              inProgressTasks={inProgressTasks}
+            />
+          )}
+
+          {page === 'settings' && (
+            <section className="page-content">
+              <div className="welcome-row">
+                <div>
+                  <h1>Settings</h1>
+                  <p className="welcome-subtitle">Workspace and account information.</p>
+                </div>
+              </div>
+              <section className="settings-section">
+                <div className="settings-heading">
+                  <span className="settings-icon"><Settings size={19} /></span>
+                  <div><h2>Workspace</h2><p>Basic details for your team space.</p></div>
+                </div>
+                <dl className="settings-list">
+                  <div><dt>Workspace name</dt><dd>PulseWorks</dd></div>
+                  <div><dt>Plan</dt><dd>Pro workspace</dd></div>
+                  <div><dt>Tasks in this session</dt><dd>{tasks.length}</dd></div>
+                </dl>
+              </section>
+              <section className="settings-section">
+                <div className="settings-heading">
+                  <span className="settings-icon"><Activity size={19} /></span>
+                  <div><h2>External data</h2><p>How the sample analytics feed works.</p></div>
+                </div>
+                <p className="settings-note">
+                  Analytics loads public example tasks from JSONPlaceholder using a read-only request.
+                  No sign-in details, task content, or API keys are sent to that service.
+                </p>
+              </section>
+            </section>
+          )}
         </main>
       </div>
       {isFormOpen && <TaskForm onClose={() => setIsFormOpen(false)} onCreateTask={createTask} />}
