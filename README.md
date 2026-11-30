@@ -1,6 +1,6 @@
 # PulseWorks AI
 
-A responsive task and project dashboard built with React, Vite, and Zod.
+A responsive task and project dashboard built with React, Vite, and Zod, with an Express/Mongoose API.
 
 ## Getting started
 
@@ -16,11 +16,25 @@ If Vite reports that another process is already running, first use that server o
 
 The optional dashboard system banner can be configured with `VITE_SYSTEM_STATUS` (`operational`, `degraded`, or `maintenance`) and `VITE_SYSTEM_MESSAGE` in `.env`.
 
+## Backend API
+
+The Express API is in `backend/` and uses MongoDB. Configure `MONGODB_URI`, `PORT`, and `CLIENT_ORIGINS` in `.env`; `CLIENT_ORIGINS` is a comma-separated allowlist and defaults to `http://localhost:5173`. Requests without an `Origin` header are allowed for non-browser clients.
+
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run server:dev
+```
+
+The API listens on port 3001 by default. Helmet sets security headers, CORS rejects origins outside the configured allowlist, Mongo operator keys are sanitized, and a global error handler returns consistent JSON errors. Task and user CRUD endpoints are available at `/api/tasks` and `/api/users`; `GET /api/health` is a health check. User passwords are hashed on creation and updates and are excluded from responses.
+
 ## Available scripts
 
 - `npm run dev` — start the development server
 - `npm run build` — create a production build
 - `npm run lint` — run Oxlint
 - `npm run preview` — preview a production build
+- `npm run server` — start the API
+- `npm run server:dev` — start the API with Node watch mode
 
 New tasks are validated in the browser against the strict Zod schema in `src/schemas/taskSchema.js`.
