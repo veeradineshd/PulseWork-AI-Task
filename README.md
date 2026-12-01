@@ -28,6 +28,8 @@ npm run server:dev
 
 The API listens on port 3001 by default. Helmet sets security headers, CORS rejects origins outside the configured allowlist, Mongo operator keys are sanitized, and a global error handler returns consistent JSON errors. Task and user CRUD endpoints are available at `/api/tasks` and `/api/users`; `GET /api/health` is a health check. User passwords are hashed on creation and updates and are excluded from responses.
 
+Optional task image attachments are uploaded as `multipart/form-data` to `POST /api/tasks`. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `.env`; uploads accept one image up to 5 MB. The task stores Cloudinary's HTTPS `secure_url` in `attachmentUrl`. The task form uses `VITE_API_URL` (default `http://localhost:3001/api`) for attachment uploads.
+
 ## Available scripts
 
 - `npm run dev` — start the development server

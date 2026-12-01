@@ -85,11 +85,32 @@ function App() {
   const completedTasks = tasks.filter((task) => task.status === 'Completed').length
   const inProgressTasks = tasks.filter((task) => task.status === 'In progress').length
 
-  function createTask(taskDetails) {
+  async function createTask(taskDetails, attachment) {
+    let taskId = `task-${Date.now()}`
+    let attachmentUrl
+    if (attachment) {
+      const formData = new FormData()
+      Object.entries(taskDetails).forEach(([key, value]) => formData.append(key, value))
+      formData.append('attachment', attachment)
+
+      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/+$/, '')
+      const response = await fetch(`${apiUrl}/tasks`, { method: 'POST', body: formData })
+      const result = await response.json()
+      if (!response.ok) {
+        throw new Error(result.error?.message || 'Unable to upload the image. Please try again.')
+      }
+      if (!result.data?._id || !result.data?.attachmentUrl) {
+        throw new Error('The task was created, but the server returned an invalid attachment response.')
+      }
+      taskId = result.data._id
+      attachmentUrl = result.data.attachmentUrl
+    }
+
     setTasks((currentTasks) => [
       {
         ...taskDetails,
-        id: `task-${Date.now()}`,
+        id: taskId,
+        attachmentUrl,
         status: 'To do',
         subtasksDone: 0,
         subtasksTotal: 0,

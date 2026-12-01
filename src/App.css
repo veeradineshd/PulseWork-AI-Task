@@ -675,6 +675,22 @@
   gap: 14px;
 }
 
+.task-attachment {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 10px;
+}
+
+.task-attachment img {
+  display: block;
+  max-width: 180px;
+  max-height: 120px;
+  border: 1px solid #eeeeee;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
 .form-field {
   display: grid;
   gap: 6px;

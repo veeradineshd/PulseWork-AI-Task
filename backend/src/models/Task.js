@@ -12,6 +12,13 @@ const taskSchema = new mongoose.Schema({
   status: { type: String, enum: ['To do', 'In progress', 'Completed'], default: 'To do' },
   dueDate: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
   assignee: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  attachmentUrl: {
+    type: String,
+    validate: {
+      validator: (value) => !value || /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/.+$/.test(value),
+      message: 'Attachment URL must be a secure Cloudinary image URL.',
+    },
+  },
 }, { timestamps: true, strict: 'throw' })
 
 export default mongoose.model('Task', taskSchema)

@@ -12,11 +12,15 @@ function getDefaultDueDate() {
 function TaskForm({ onClose, onCreateTask }) {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
-    const result = taskSchema.safeParse(Object.fromEntries(formData.entries()))
+    const formValues = Object.fromEntries(formData.entries())
+    const attachment = formValues.attachment
+    delete formValues.attachment
+    const result = taskSchema.safeParse(formValues)
 
     if (!result.success) {
       setErrors(result.error.flatten().fieldErrors)
@@ -24,7 +28,15 @@ function TaskForm({ onClose, onCreateTask }) {
       return
     }
 
-    onCreateTask(result.data)
+    setIsSubmitting(true)
+    setFormError('')
+    try {
+      await onCreateTask(result.data, attachment instanceof File && attachment.size > 0 ? attachment : null)
+    } catch (error) {
+      setFormError(error.message || 'Unable to create your task. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function clearFieldError(event) {
@@ -33,9 +45,20 @@ function TaskForm({ onClose, onCreateTask }) {
     setFormError('')
   }
 
+  function validateAttachment(event) {
+    const file = event.target.files[0]
+    setErrors((currentErrors) => ({ ...currentErrors, attachment: undefined }))
+    setFormError('')
+    if (file && !file.type.startsWith('image/')) {
+      setErrors((currentErrors) => ({ ...currentErrors, attachment: ['Choose an image file.'] }))
+    } else if (file && file.size > 5 * 1024 * 1024) {
+      setErrors((currentErrors) => ({ ...currentErrors, attachment: ['Image must be 5 MB or smaller.'] }))
+    }
+  }
+
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose()
+      if (event.target === event.currentTarget && !isSubmitting) onClose()
     }}>
       <section className="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-form-title">
         <div className="modal-heading">
@@ -44,7 +67,7 @@ function TaskForm({ onClose, onCreateTask }) {
             <h2 id="task-form-title">Create a new task</h2>
             <p>Give your team a clear next step.</p>
           </div>
-          <button className="icon-button modal-close" aria-label="Close form" onClick={onClose}><X size={20} /></button>
+          <button className="icon-button modal-close" aria-label="Close form" onClick={onClose} disabled={isSubmitting}><X size={20} /></button>
         </div>
         <form className="task-form" onSubmit={handleSubmit} noValidate>
           <label className="form-field">
@@ -85,10 +108,17 @@ function TaskForm({ onClose, onCreateTask }) {
             <input type="date" name="dueDate" min={getLocalDateString()} defaultValue={getDefaultDueDate()} onChange={clearFieldError} />
             {errors.dueDate?.map((error) => <small className="field-error" key={error}>{error}</small>)}
           </label>
+          <label className="form-field">
+            <span>Image attachment <span className="field-hint">(optional, max 5 MB)</span></span>
+            <input type="file" name="attachment" accept="image/*" onChange={validateAttachment} />
+            {errors.attachment?.map((error) => <small className="field-error" key={error}>{error}</small>)}
+          </label>
           {formError && <p className="form-error" role="alert">{formError}</p>}
           <div className="form-actions">
-            <button type="button" className="button button-outline" onClick={onClose}>Cancel</button>
-            <button type="submit" className="button button-primary">Create task</button>
+            <button type="button" className="button button-outline" onClick={onClose} disabled={isSubmitting}>Cancel</button>
+            <button type="submit" className="button button-primary" disabled={isSubmitting || Boolean(errors.attachment)}>
+              {isSubmitting ? 'Creating…' : 'Create task'}
+            </button>
           </div>
         </form>
       </section>

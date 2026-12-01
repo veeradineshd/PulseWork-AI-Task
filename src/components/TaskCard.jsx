@@ -28,6 +28,11 @@ function TaskCard({ task, onToggleStatus }) {
           <button className="task-more icon-button" aria-label={`More options for ${task.title}`}><MoreHorizontal size={19} /></button>
         </div>
         <p className="task-description">{task.description}</p>
+        {task.attachmentUrl && (
+          <a className="task-attachment" href={task.attachmentUrl} target="_blank" rel="noreferrer">
+            <img src={task.attachmentUrl} alt={`${task.title} attachment`} />
+          </a>
+        )}
         <div className="task-meta">
           <span className={`project-pill ${task.color}`}><span />{task.project}</span>
           <span className={`priority-pill ${priorityClasses[task.priority]}`}><span />{task.priority}</span>
