@@ -3,10 +3,12 @@ import express from 'express'
 import mongoose from 'mongoose'
 import User from '../models/User.js'
 import { asyncHandler } from '../middleware/asyncHandler.js'
+import { requireAuth, requireRole } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
 import { createUserSchema, updateUserSchema } from '../schemas/userSchemas.js'
 
 const router = express.Router()
+router.use(requireAuth, requireRole('admin'))
 
 function requireValidId(request, _response, next) {
   if (!mongoose.isValidObjectId(request.params.id)) {
@@ -40,6 +42,12 @@ router.route('/:id')
     response.json({ data: user })
   }))
   .patch(validate(updateUserSchema), asyncHandler(async (request, response) => {
+    if (request.params.id === request.user.id && request.validatedBody.role === 'member') {
+      const error = new Error('You cannot remove your own Admin role.')
+      error.status = 400
+      throw error
+    }
+
     const updates = { ...request.validatedBody }
     if (updates.password) {
       updates.password = await bcrypt.hash(updates.password, 12)
@@ -57,6 +65,12 @@ router.route('/:id')
     response.json({ data: user })
   }))
   .delete(asyncHandler(async (request, response) => {
+    if (request.params.id === request.user.id) {
+      const error = new Error('You cannot delete your own account.')
+      error.status = 400
+      throw error
+    }
+
     const user = await User.findByIdAndDelete(request.params.id)
     if (!user) {
       const error = new Error('User not found.')

@@ -4,6 +4,7 @@ import mongoSanitize from 'express-mongo-sanitize'
 import helmet from 'helmet'
 import { errorHandler } from './middleware/errorHandler.js'
 import { notFound } from './middleware/notFound.js'
+import authRoutes from './routes/authRoutes.js'
 import taskRoutes from './routes/taskRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 
@@ -16,6 +17,7 @@ const allowedOrigins = (process.env.CLIENT_ORIGINS || 'http://localhost:5173')
 app.disable('x-powered-by')
 app.use(helmet())
 app.use(cors({
+  credentials: true,
   origin(origin, callback) {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true)
@@ -31,6 +33,7 @@ app.use(mongoSanitize())
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok' })
 })
+app.use('/api/auth', authRoutes)
 app.use('/api/tasks', taskRoutes)
 app.use('/api/users', userRoutes)
 app.use(notFound)

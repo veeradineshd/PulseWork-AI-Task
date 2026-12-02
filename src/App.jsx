@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Activity, BarChart3, Check, Plus, Settings } from 'lucide-react'
 import AnalyticsPage from './components/AnalyticsPage.jsx'
+import AuthPage from './components/AuthPage.jsx'
 import Navbar from './components/Navbar.jsx'
 import TaskCard from './components/TaskCard.jsx'
 import TaskForm from './components/TaskForm.jsx'
@@ -67,13 +68,69 @@ const pages = [
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
+const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/+$/, '')
 
 function App() {
+  const [user, setUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [authError, setAuthError] = useState('')
   const [tasks, setTasks] = useState(initialTasks)
   const [activeFilter, setActiveFilter] = useState('All tasks')
   const [search, setSearch] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [page, setPage] = useState('tasks')
+
+  useEffect(() => {
+    let active = true
+    fetch(`${apiUrl}/auth/me`, { credentials: 'include' })
+      .then(async (response) => {
+        if (response.status === 401) return null
+        const result = await response.json()
+        if (!response.ok) {
+          throw new Error(result.error?.message || 'Unable to verify your session.')
+        }
+        return result.data.user
+      })
+      .then((authenticatedUser) => {
+        if (active) setUser(authenticatedUser)
+      })
+      .catch((error) => {
+        if (active) setAuthError(error.message || 'Unable to reach the authentication service.')
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false)
+      })
+
+    return () => { active = false }
+  }, [])
+
+  async function logout() {
+    try {
+      const response = await fetch(`${apiUrl}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+      if (!response.ok) {
+        throw new Error('Unable to sign out. Please try again.')
+      }
+      setUser(null)
+      setAuthError('')
+    } catch (error) {
+      setAuthError(error.message || 'Unable to reach the authentication service.')
+    }
+  }
+
+  if (authLoading) {
+    return <main className="auth-loading" role="status">Checking your session…</main>
+  }
+
+  if (!user) {
+    return <AuthPage initialError={authError} onAuthenticated={(authenticatedUser) => {
+      setUser(authenticatedUser)
+      setAuthError('')
+    }} />
+  }
+
   const normalizedSearch = search.trim().toLowerCase()
   const visibleTasks = tasks.filter((task) => {
     const matchesFilter = activeFilter === 'All tasks' || task.status === activeFilter
@@ -94,7 +151,11 @@ function App() {
       formData.append('attachment', attachment)
 
       const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/+$/, '')
-      const response = await fetch(`${apiUrl}/tasks`, { method: 'POST', body: formData })
+      const response = await fetch(`${apiUrl}/tasks`, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      })
       const result = await response.json()
       if (!response.ok) {
         throw new Error(result.error?.message || 'Unable to upload the image. Please try again.')
@@ -133,7 +194,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <Navbar onSearch={setSearch} />
+      <Navbar onSearch={setSearch} onLogout={logout} user={user} />
       <div className="workspace-layout">
         <aside className="vertical-navbar">
           <p className="vertical-navbar-heading">WORKSPACE</p>

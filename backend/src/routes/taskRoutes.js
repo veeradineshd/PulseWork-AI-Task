@@ -4,10 +4,12 @@ import multer from 'multer'
 import { v2 as cloudinary } from 'cloudinary'
 import Task from '../models/Task.js'
 import { asyncHandler } from '../middleware/asyncHandler.js'
+import { requireAuth } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
 import { createTaskSchema, updateTaskSchema } from '../schemas/taskSchemas.js'
 
 const router = express.Router()
+router.use(requireAuth)
 const uploadAttachment = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 10 },

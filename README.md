@@ -18,7 +18,7 @@ The optional dashboard system banner can be configured with `VITE_SYSTEM_STATUS`
 
 ## Backend API
 
-The Express API is in `backend/` and uses MongoDB. Configure `MONGODB_URI`, `PORT`, and `CLIENT_ORIGINS` in `.env`; `CLIENT_ORIGINS` is a comma-separated allowlist and defaults to `http://localhost:5173`. Requests without an `Origin` header are allowed for non-browser clients.
+The Express API is in `backend/` and uses MongoDB. Configure `MONGODB_URI`, `PORT`, `CLIENT_ORIGINS`, and a random `JWT_SECRET` of at least 32 characters in `.env`; `CLIENT_ORIGINS` is a comma-separated allowlist and defaults to `http://localhost:5173`. Requests without an `Origin` header are allowed for non-browser clients.
 
 ```powershell
 npm install
@@ -26,7 +26,7 @@ Copy-Item .env.example .env
 npm run server:dev
 ```
 
-The API listens on port 3001 by default. Helmet sets security headers, CORS rejects origins outside the configured allowlist, Mongo operator keys are sanitized, and a global error handler returns consistent JSON errors. Task and user CRUD endpoints are available at `/api/tasks` and `/api/users`; `GET /api/health` is a health check. User passwords are hashed on creation and updates and are excluded from responses.
+The API listens on port 3001 by default. Helmet sets security headers, credentialed CORS rejects origins outside the configured allowlist, Mongo operator keys are sanitized, and a global error handler returns consistent JSON errors. Public registration at `POST /api/auth/register` always creates a Member; `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/me` manage the session. Successful registration and login set a one-hour JWT in an HttpOnly, SameSite=Lax cookie. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` together to create the initial Admin account at startup (the account is only created if that email is not already registered). The API will not start until at least one Admin exists. Admins can manage users and roles through `/api/users`; authenticated Admins and Members can use task CRUD at `/api/tasks`. User passwords are hashed and excluded from responses.
 
 Optional task image attachments are uploaded as `multipart/form-data` to `POST /api/tasks`. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `.env`; uploads accept one image up to 5 MB. The task stores Cloudinary's HTTPS `secure_url` in `attachmentUrl`. The task form uses `VITE_API_URL` (default `http://localhost:3001/api`) for attachment uploads.
 

@@ -8,11 +8,24 @@ export const createUserSchema = z.object({
   fullName,
   email,
   password,
+  role: z.enum(['admin', 'member']).optional(),
 }).strict()
 
 export const updateUserSchema = z.object({
   fullName,
   email,
   password: password.optional(),
+  role: z.enum(['admin', 'member']).optional(),
 }).partial().strict()
   .refine((value) => Object.keys(value).length > 0, 'At least one user field must be provided.')
+
+export const registerSchema = z.object({
+  fullName,
+  email,
+  password,
+}).strict()
+
+export const loginSchema = z.object({
+  email,
+  password,
+}).strict()

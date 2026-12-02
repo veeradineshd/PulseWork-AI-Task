@@ -1,6 +1,6 @@
 import { Command, Search } from 'lucide-react'
 
-function Navbar({ onSearch }) {
+function Navbar({ onSearch, onLogout, user }) {
   return (
     <header className="topbar">
       <a className="brand" href="#" aria-label="PulseWorks home">
@@ -13,8 +13,12 @@ function Navbar({ onSearch }) {
         <input type="search" placeholder="Search anything..." onChange={(event) => onSearch(event.target.value)} />
         <kbd>⌘ K</kbd>
       </label>
-      <div className="topbar-actions">
-        <span className="navbar-avatar" aria-label="Alex Morgan">AM</span>
+      <div className="topbar-actions navbar-account">
+        <span className="navbar-user">
+          <span className="navbar-user-name">{user.fullName}</span>
+          <span className="navbar-user-role">{user.role}</span>
+        </span>
+        <button type="button" className="button navbar-logout" onClick={onLogout}>Sign out</button>
       </div>
     </header>
   )
