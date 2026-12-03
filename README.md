@@ -30,6 +30,10 @@ The API listens on port 3001 by default. Helmet sets security headers, credentia
 
 Optional task image attachments are uploaded as `multipart/form-data` to `POST /api/tasks`. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `.env`; uploads accept one image up to 5 MB. The task stores Cloudinary's HTTPS `secure_url` in `attachmentUrl`. The task form uses `VITE_API_URL` (default `http://localhost:3001/api`) for attachment uploads.
 
+### AI task summaries
+
+Set `OPENAI_API_KEY` in the backend `.env` to enable task summaries; `OPENAI_MODEL` is optional and defaults to `gpt-4o-mini`. The authenticated `POST /api/ai/summarize` endpoint proxies task title and description to OpenAI without exposing the API key to the browser. Each authenticated user can request up to five summaries per minute per API process. The rate limit uses in-memory storage, so deployments with multiple API instances should use a shared rate-limit store. Task text is sent to OpenAI when a user requests a summary.
+
 ## Available scripts
 
 - `npm run dev` — start the development server

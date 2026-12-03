@@ -4,6 +4,7 @@ import mongoSanitize from 'express-mongo-sanitize'
 import helmet from 'helmet'
 import { errorHandler } from './middleware/errorHandler.js'
 import { notFound } from './middleware/notFound.js'
+import aiRoutes from './routes/aiRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 import taskRoutes from './routes/taskRoutes.js'
 import userRoutes from './routes/userRoutes.js'
@@ -33,6 +34,7 @@ app.use(mongoSanitize())
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok' })
 })
+app.use('/api/ai', aiRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/tasks', taskRoutes)
 app.use('/api/users', userRoutes)
