@@ -121,8 +121,7 @@
 .profile-name,
 .profile-button svg,
 .quick-create,
-.global-search kbd,
-.notification-button {
+.global-search kbd {
   display: none;
 }
 
@@ -156,6 +155,37 @@
 
 .navbar-account {
   gap: 12px;
+}
+
+.notification-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #555555;
+  cursor: pointer;
+}
+
+.notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid #ffffff;
+  border-radius: 9px;
+  background: #c94040;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
 }
 
 .navbar-user {
@@ -905,9 +935,207 @@
 }
 
 .topbar-actions .quick-create,
-.topbar-actions .notification-button,
 .task-more {
   display: none;
+}
+
+.live-page[hidden] {
+  display: none;
+}
+
+.live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid #dddddd;
+  border-radius: 20px;
+  color: #777777;
+  font-size: 12px;
+}
+
+.live-status-connected {
+  border-color: #b7dabf;
+  background: #edf7ef;
+  color: #347847;
+}
+
+.live-panel {
+  overflow: hidden;
+  border: 1px solid #dddddd;
+  border-radius: 5px;
+  background: #ffffff;
+}
+
+.live-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 14px 0;
+  border-bottom: 1px solid #dddddd;
+}
+
+.live-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #666666;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.live-tab-active {
+  border-bottom-color: #4b7bec;
+  color: #2457aa;
+  font-weight: 700;
+}
+
+.live-error,
+.task-load-error {
+  margin: 0;
+  padding: 12px 16px;
+  background: #fff1f1;
+  color: #a94444;
+  font-size: 13px;
+}
+
+.live-empty,
+.task-load-message {
+  margin: 0;
+  padding: 28px 16px;
+  color: #777777;
+  font-size: 14px;
+  text-align: center;
+}
+
+.live-activity-list,
+.live-message-list {
+  margin: 0;
+  padding: 8px 16px;
+  list-style: none;
+}
+
+.live-activity-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.live-activity-list li:last-child {
+  border-bottom: 0;
+}
+
+.live-avatar {
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #edf3ff;
+  color: #2457aa;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.live-entry-copy p {
+  margin: 1px 0 5px;
+  color: #555555;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.live-entry-copy p strong {
+  color: #333333;
+}
+
+.live-entry-copy small,
+.live-message-meta time {
+  color: #777777;
+  font-size: 12px;
+}
+
+.live-chat {
+  display: flex;
+  height: min(60vh, 560px);
+  min-height: 300px;
+  flex-direction: column;
+}
+
+.live-message-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.live-message {
+  align-self: flex-start;
+  max-width: min(80%, 540px);
+  padding: 10px 12px;
+  border: 1px solid #eeeeee;
+  border-radius: 5px 12px 12px;
+  background: #f7f7f7;
+}
+
+.live-message-own {
+  align-self: flex-end;
+  border-color: #d7e4ff;
+  border-radius: 12px 5px 12px 12px;
+  background: #edf3ff;
+}
+
+.live-message-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.live-message-meta strong {
+  color: #333333;
+  font-size: 12px;
+}
+
+.live-message p {
+  margin: 6px 0 0;
+  color: #333333;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.live-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #eeeeee;
+}
+
+.live-chat-form input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 10px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 @media (max-width: 700px) {
@@ -963,6 +1191,10 @@
   }
 
   .profile-button {
+    display: none;
+  }
+
+  .live-chat-form .button span {
     display: none;
   }
 

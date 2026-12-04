@@ -10,7 +10,7 @@ Copy-Item .env.example .env
 npm run warrior
 ```
 
-The Tasks, Analytics, and Settings pages are available from the workspace navigation. Analytics also loads five public sample tasks from JSONPlaceholder. This is a read-only request; no account details or API keys are sent.
+The Tasks, Live workspace, Analytics, and Settings pages are available from the workspace navigation. Analytics also loads five public sample tasks from JSONPlaceholder. This is a read-only request; no account details or API keys are sent.
 
 If Vite reports that another process is already running, first use that server or stop it from its original terminal with `Ctrl+C`. If the reported PID is not a Vite process and its listed port is not listening, check for a stale lock record in `node_modules/.vite/lock` and remove only the record that matches the old process. Avoid `--bypass-lock` unless you intentionally want to run a second server.
 
@@ -27,6 +27,10 @@ npm run server:dev
 ```
 
 The API listens on port 3001 by default. Helmet sets security headers, credentialed CORS rejects origins outside the configured allowlist, Mongo operator keys are sanitized, and a global error handler returns consistent JSON errors. Public registration at `POST /api/auth/register` always creates a Member; `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/me` manage the session. Successful registration and login set a one-hour JWT in an HttpOnly, SameSite=Lax cookie. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` together to create the initial Admin account at startup (the account is only created if that email is not already registered). The API will not start until at least one Admin exists. Admins can manage users and roles through `/api/users`; authenticated Admins and Members can use task CRUD at `/api/tasks`. User passwords are hashed and excluded from responses.
+
+### Live workspace activity and chat
+
+The authenticated Live workspace page connects to Socket.IO using the existing HttpOnly session cookie. Task creation, updates, and deletion are persisted to the workspace activity feed; team chat messages are stored and broadcast live. The feed and chat load their most recent 50 entries when a socket connects. Socket sessions expire when the JWT expires, and each connection is limited to 10 chat messages per 10 seconds (messages are limited to 1,000 characters). The navbar notification button shows unread activity and incoming chat updates while you are on another page.
 
 Optional task image attachments are uploaded as `multipart/form-data` to `POST /api/tasks`. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `.env`; uploads accept one image up to 5 MB. The task stores Cloudinary's HTTPS `secure_url` in `attachmentUrl`. The task form uses `VITE_API_URL` (default `http://localhost:3001/api`) for attachment uploads.
 

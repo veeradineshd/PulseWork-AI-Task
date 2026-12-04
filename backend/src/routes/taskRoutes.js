@@ -3,10 +3,12 @@ import mongoose from 'mongoose'
 import multer from 'multer'
 import { v2 as cloudinary } from 'cloudinary'
 import Task from '../models/Task.js'
+import WorkspaceActivity from '../models/WorkspaceActivity.js'
 import { asyncHandler } from '../middleware/asyncHandler.js'
 import { requireAuth } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
 import { createTaskSchema, updateTaskSchema } from '../schemas/taskSchemas.js'
+import { publishWorkspaceActivity } from '../realtime.js'
 
 const router = express.Router()
 router.use(requireAuth)
@@ -75,6 +77,17 @@ function requireValidId(request, _response, next) {
   next()
 }
 
+async function recordTaskActivity(user, action, task) {
+  const activity = await WorkspaceActivity.create({
+    actor: user._id,
+    actorName: user.fullName,
+    action,
+    taskTitle: task.title,
+    project: task.project,
+  })
+  publishWorkspaceActivity(activity)
+}
+
 router.route('/')
   .get(asyncHandler(async (_request, response) => {
     const tasks = await Task.find().sort({ createdAt: -1 })
@@ -86,6 +99,7 @@ router.route('/')
       ...request.validatedBody,
       ...(attachmentUrl ? { attachmentUrl } : {}),
     })
+    await recordTaskActivity(request.user, 'created', task)
     response.status(201).json({ data: task })
   }))
 
@@ -110,6 +124,7 @@ router.route('/:id')
       error.status = 404
       throw error
     }
+    await recordTaskActivity(request.user, 'updated', task)
     response.json({ data: task })
   }))
   .delete(asyncHandler(async (request, response) => {
@@ -119,6 +134,7 @@ router.route('/:id')
       error.status = 404
       throw error
     }
+    await recordTaskActivity(request.user, 'deleted', task)
     response.status(204).end()
   }))
 

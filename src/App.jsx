@@ -1,70 +1,17 @@
-import { useEffect, useState } from 'react'
-import { Activity, BarChart3, Check, Plus, Settings } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Activity, BarChart3, Check, MessageCircle, Plus, Settings } from 'lucide-react'
 import AnalyticsPage from './components/AnalyticsPage.jsx'
 import AuthPage from './components/AuthPage.jsx'
 import Navbar from './components/Navbar.jsx'
 import TaskCard from './components/TaskCard.jsx'
 import TaskForm from './components/TaskForm.jsx'
+import WorkspaceLive from './components/WorkspaceLive.jsx'
 import './App.css'
-
-const initialTasks = [
-  {
-    id: 'task-1',
-    title: 'Refresh landing page experience',
-    description: 'Update the homepage layout with the latest brand direction and clearer product messaging.',
-    project: 'Website Redesign',
-    priority: 'High',
-    status: 'In progress',
-    dueDate: '2026-11-28',
-    subtasksDone: 3,
-    subtasksTotal: 5,
-    assignees: ['AM', 'JD'],
-    color: 'violet',
-  },
-  {
-    id: 'task-2',
-    title: 'Review onboarding flow',
-    description: 'Walk through the new user journey and identify friction in the sign-up process.',
-    project: 'Mobile App',
-    priority: 'Medium',
-    status: 'In progress',
-    dueDate: '2026-11-29',
-    subtasksDone: 2,
-    subtasksTotal: 4,
-    assignees: ['SK'],
-    color: 'blue',
-  },
-  {
-    id: 'task-3',
-    title: 'Prepare November campaign assets',
-    description: 'Finalize the social and email creative for the upcoming product launch.',
-    project: 'Growth Campaign',
-    priority: 'Low',
-    status: 'To do',
-    dueDate: '2026-12-02',
-    subtasksDone: 1,
-    subtasksTotal: 6,
-    assignees: ['JD', 'SK'],
-    color: 'orange',
-  },
-  {
-    id: 'task-4',
-    title: 'Ship analytics dashboard v2',
-    description: 'Add saved views and finish the responsive pass for the analytics workspace.',
-    project: 'Internal Tools',
-    priority: 'High',
-    status: 'Completed',
-    dueDate: '2026-11-24',
-    subtasksDone: 7,
-    subtasksTotal: 7,
-    assignees: ['AM'],
-    color: 'green',
-  },
-]
 
 const filters = ['All tasks', 'In progress', 'To do', 'Completed']
 const pages = [
   { id: 'tasks', label: 'Tasks', icon: Check },
+  { id: 'live', label: 'Live workspace', icon: MessageCircle },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
@@ -74,11 +21,15 @@ function App() {
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authError, setAuthError] = useState('')
-  const [tasks, setTasks] = useState(initialTasks)
+  const [tasks, setTasks] = useState([])
+  const [loadedTaskUserId, setLoadedTaskUserId] = useState(null)
+  const [taskError, setTaskError] = useState('')
   const [activeFilter, setActiveFilter] = useState('All tasks')
   const [search, setSearch] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [page, setPage] = useState('tasks')
+  const [unreadCount, setUnreadCount] = useState(0)
+  const updateUnreadCount = useCallback((value) => setUnreadCount(value), [])
 
   useEffect(() => {
     let active = true
@@ -104,6 +55,38 @@ function App() {
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    if (!user) return undefined
+    let active = true
+    fetch(`${apiUrl}/tasks`, { credentials: 'include' })
+      .then(async (response) => {
+        const result = await response.json()
+        if (!response.ok) {
+          throw new Error(result.error?.message || 'Unable to load workspace tasks.')
+        }
+        return result.data.map((task) => ({
+          ...task,
+          id: task._id,
+          subtasksDone: 0,
+          subtasksTotal: 0,
+          assignees: [],
+        }))
+      })
+      .then((workspaceTasks) => {
+        if (active) {
+          setTasks(workspaceTasks)
+          setTaskError('')
+        }
+      })
+      .catch((error) => {
+        if (active) setTaskError(error.message || 'Unable to load workspace tasks.')
+      })
+      .finally(() => {
+        if (active) setLoadedTaskUserId(user.id || user._id)
+      })
+    return () => { active = false }
+  }, [user])
+
   async function logout() {
     try {
       const response = await fetch(`${apiUrl}/auth/logout`, {
@@ -114,6 +97,10 @@ function App() {
         throw new Error('Unable to sign out. Please try again.')
       }
       setUser(null)
+      setTasks([])
+      setLoadedTaskUserId(null)
+      setTaskError('')
+      setUnreadCount(0)
       setAuthError('')
     } catch (error) {
       setAuthError(error.message || 'Unable to reach the authentication service.')
@@ -143,58 +130,74 @@ function App() {
   const inProgressTasks = tasks.filter((task) => task.status === 'In progress').length
 
   async function createTask(taskDetails, attachment) {
-    let taskId = `task-${Date.now()}`
-    let attachmentUrl
+    let body = JSON.stringify(taskDetails)
+    const headers = { 'Content-Type': 'application/json' }
     if (attachment) {
       const formData = new FormData()
       Object.entries(taskDetails).forEach(([key, value]) => formData.append(key, value))
       formData.append('attachment', attachment)
-
-      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/+$/, '')
-      const response = await fetch(`${apiUrl}/tasks`, {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
-      })
-      const result = await response.json()
-      if (!response.ok) {
-        throw new Error(result.error?.message || 'Unable to upload the image. Please try again.')
-      }
-      if (!result.data?._id || !result.data?.attachmentUrl) {
-        throw new Error('The task was created, but the server returned an invalid attachment response.')
-      }
-      taskId = result.data._id
-      attachmentUrl = result.data.attachmentUrl
+      body = formData
+      delete headers['Content-Type']
     }
-
-    setTasks((currentTasks) => [
-      {
-        ...taskDetails,
-        id: taskId,
-        attachmentUrl,
-        status: 'To do',
-        subtasksDone: 0,
-        subtasksTotal: 0,
-        assignees: ['AM'],
-        color: 'violet',
-      },
-      ...currentTasks,
-    ])
+    const response = await fetch(`${apiUrl}/tasks`, {
+      method: 'POST',
+      credentials: 'include',
+      headers,
+      body,
+    })
+    const result = await response.json()
+    if (!response.ok) {
+      throw new Error(result.error?.message || 'Unable to create your task.')
+    }
+    setTasks((currentTasks) => [{
+      ...result.data,
+      id: result.data._id,
+      subtasksDone: 0,
+      subtasksTotal: 0,
+      assignees: [],
+    }, ...currentTasks])
+    setTaskError('')
     setActiveFilter('All tasks')
     setIsFormOpen(false)
   }
 
-  function toggleTaskStatus(taskId) {
-    setTasks((currentTasks) => currentTasks.map((task) => (
-      task.id === taskId
-        ? { ...task, status: task.status === 'Completed' ? 'In progress' : 'Completed' }
-        : task
-    )))
+  async function toggleTaskStatus(taskId) {
+    const task = tasks.find((item) => item.id === taskId)
+    if (!task) return
+    setTaskError('')
+    try {
+      const response = await fetch(`${apiUrl}/tasks/${taskId}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: task.status === 'Completed' ? 'In progress' : 'Completed' }),
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        throw new Error(result.error?.message || 'Unable to update task status.')
+      }
+      setTasks((currentTasks) => currentTasks.map((item) => (
+        item.id === taskId ? { ...item, ...result.data, id: result.data._id } : item
+      )))
+    } catch (error) {
+      setTaskError(error.message || 'Unable to update task status.')
+    }
   }
+
+  const tasksLoading = Boolean(user) && loadedTaskUserId !== (user.id || user._id)
 
   return (
     <div className="app-shell">
-      <Navbar onSearch={setSearch} onLogout={logout} user={user} />
+      <Navbar
+        onSearch={setSearch}
+        onLogout={logout}
+        user={user}
+        unreadCount={unreadCount}
+        onOpenNotifications={() => {
+          setPage('live')
+          setUnreadCount(0)
+        }}
+      />
       <div className="workspace-layout">
         <aside className="vertical-navbar">
           <p className="vertical-navbar-heading">WORKSPACE</p>
@@ -229,6 +232,7 @@ function App() {
               </div>
 
               <section className="tasks-section">
+                {taskError && <p className="task-load-error" role="alert">{taskError}</p>}
                 <div className="section-heading">
                   <h2>{activeFilter} ({visibleTasks.length})</h2>
                 </div>
@@ -248,7 +252,7 @@ function App() {
                   </div>
                 </div>
                 <div className="task-list">
-                  {visibleTasks.length > 0 ? visibleTasks.map((task) => (
+                  {tasksLoading ? <p className="task-load-message" role="status">Loading workspace tasks…</p> : visibleTasks.length > 0 ? visibleTasks.map((task) => (
                     <TaskCard key={task.id} task={task} onToggleStatus={toggleTaskStatus} />
                   )) : (
                     <div className="empty-state">
@@ -263,6 +267,12 @@ function App() {
               </section>
             </section>
           )}
+
+          <WorkspaceLive
+            user={user}
+            isActive={page === 'live'}
+            onUnreadCountChange={updateUnreadCount}
+          />
 
           {page === 'analytics' && (
             <AnalyticsPage

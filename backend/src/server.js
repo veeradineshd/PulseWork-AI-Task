@@ -1,8 +1,10 @@
 import 'dotenv/config'
 import mongoose from 'mongoose'
+import { createServer } from 'node:http'
 import app from './app.js'
 import User from './models/User.js'
 import { registerSchema } from './schemas/userSchemas.js'
+import { attachRealtime } from './realtime.js'
 
 const port = Number(process.env.PORT) || 3001
 const mongoUri = process.env.MONGODB_URI
@@ -39,12 +41,17 @@ if (!mongoUri || !process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) 
       throw new Error('No Admin account exists. Configure ADMIN_NAME, ADMIN_EMAIL, and ADMIN_PASSWORD to bootstrap one.')
     }
 
-    const server = app.listen(port, () => {
+    const server = createServer(app)
+    const realtime = attachRealtime(server, (process.env.CLIENT_ORIGINS || 'http://localhost:5173')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean))
+    server.listen(port, () => {
       console.log(`PulseWorks API listening on port ${port}`)
     })
 
     async function shutdown() {
-      server.close(async () => {
+      realtime.close(async () => {
         await mongoose.disconnect()
         process.exit(0)
       })

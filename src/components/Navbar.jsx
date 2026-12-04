@@ -1,6 +1,6 @@
-import { Command, Search } from 'lucide-react'
+import { Bell, Command, Search } from 'lucide-react'
 
-function Navbar({ onSearch, onLogout, user }) {
+function Navbar({ onSearch, onLogout, user, unreadCount, onOpenNotifications }) {
   return (
     <header className="topbar">
       <a className="brand" href="#" aria-label="PulseWorks home">
@@ -14,6 +14,15 @@ function Navbar({ onSearch, onLogout, user }) {
         <kbd>⌘ K</kbd>
       </label>
       <div className="topbar-actions navbar-account">
+        <button
+          type="button"
+          className="notification-button"
+          aria-label={`Open live workspace${unreadCount ? `, ${unreadCount} unread updates` : ''}`}
+          onClick={onOpenNotifications}
+        >
+          <Bell size={19} />
+          {unreadCount > 0 && <span className="notification-count">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+        </button>
         <span className="navbar-user">
           <span className="navbar-user-name">{user.fullName}</span>
           <span className="navbar-user-role">{user.role}</span>
