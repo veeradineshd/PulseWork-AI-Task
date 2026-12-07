@@ -7,6 +7,7 @@
     "warrior": "vite",
     "server": "node backend/src/server.js",
     "server:dev": "node --watch backend/src/server.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
@@ -33,7 +34,20 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "jest": "30.4.2",
     "oxlint": "^1.94.0",
+    "supertest": "^7.3.2",
     "vite": "^8.4.0"
+  },
+  "overrides": {
+    "glob": "15.0.2",
+    "minimatch": "11.0.10",
+    "ws": "8.23.1"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/backend/test/**/*.test.js"
+    ]
   }
 }
