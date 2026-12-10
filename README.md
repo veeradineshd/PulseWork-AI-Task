@@ -20,6 +20,17 @@ The optional dashboard system banner can be configured with `VITE_SYSTEM_STATUS`
 
 The Express API is in `backend/` and uses MongoDB. Configure `MONGODB_URI`, `PORT`, `CLIENT_ORIGINS`, and a random `JWT_SECRET` of at least 32 characters in `.env`; `CLIENT_ORIGINS` is a comma-separated allowlist and defaults to `http://localhost:5173`. Requests without an `Origin` header are allowed for non-browser clients.
 
+### Deploying the API to Render
+
+The root `render.yaml` defines a Render web service for the API. In Render, choose **New + → Blueprint**, connect this repository, and set the required environment variables when prompted:
+
+- `MONGODB_URI`: a production MongoDB connection string (for example, from MongoDB Atlas; do not use the local URI).
+- `JWT_SECRET`: Render generates a random 256-bit value for this.
+- `CLIENT_ORIGINS`: comma-separated production frontend origins, without trailing slashes.
+- `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`: credentials for the initial Admin account. Use a unique, strong password.
+
+Keep these values in Render's environment settings only; do not commit them or copy values from a local `.env`. The OpenAI and Cloudinary settings are optional and can be added in Render if those features are needed. After deployment, Render provides the API URL; set the frontend's `VITE_API_URL` to `<API URL>/api` when building the frontend.
+
 ```powershell
 npm install
 Copy-Item .env.example .env
