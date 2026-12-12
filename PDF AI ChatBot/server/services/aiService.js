@@ -147,16 +147,17 @@ async function generateAnswer(question, retrievedChunks) {
     )
     .join('\n\n---\n\n');
 
-  const systemInstruction = `You are a helpful AI PDF assistant. Answer the user's question accurately using ONLY the provided PDF context excerpts below.
-Cite your sources inline using [Source 1], [Source 2], etc., matching the source numbers provided.
-If the answer is not contained in the provided context, clearly state that you could not find the answer in the uploaded PDF(s).`;
+  const systemInstruction = `You are a helpful AI PDF assistant. Answer accurately using only the provided PDF excerpts.
+Every factual sentence must end with an inline citation such as [Source 1], matching the source numbers provided.
+For summary or description requests, summarize the relevant facts present in the excerpts. The PDF does not need a section explicitly called "summary".
+When an excerpt contains relevant facts, use them instead of saying that no relevant information was found. Say a specific detail could not be found only when that detail is absent. Do not guess missing details.`;
 
   const userPrompt = `Context from uploaded PDF(s):
 ${contextBlock}
 
 Question: ${question}
 
-Answer concisely using only the context above. Cite each factual claim with inline [Source N] citations. If the context does not contain the answer, say so plainly instead of guessing.`;
+Answer concisely using only the context above. For a summary, describe the facts that are present rather than looking for a separate summary section. Cite each factual sentence with inline [Source N]. If a specific requested detail is absent, say that detail is not stated instead of guessing.`;
 
   if (provider === 'ollama') {
     const data = await ollamaRequest('/api/chat', {
