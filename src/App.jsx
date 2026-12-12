@@ -5,6 +5,7 @@ import AuthPage from './components/AuthPage.jsx'
 import Navbar from './components/Navbar.jsx'
 import TaskCard from './components/TaskCard.jsx'
 import TaskForm from './components/TaskForm.jsx'
+import PdfChatWidget from './components/PdfChatWidget.jsx'
 import WorkspaceLive from './components/WorkspaceLive.jsx'
 import './App.css'
 
@@ -316,6 +317,7 @@ function App() {
         </main>
       </div>
       {isFormOpen && <TaskForm onClose={() => setIsFormOpen(false)} onCreateTask={createTask} />}
+      <PdfChatWidget />
     </div>
   )
 }
