@@ -3,14 +3,23 @@ const OpenAI = require('openai');
 
 function getProvider() {
   const explicit = (process.env.LLM_PROVIDER || '').toLowerCase().trim();
+  if (!explicit) return 'ollama';
   if (explicit === 'ollama' || explicit === 'gemini' || explicit === 'openai') {
     return explicit;
   }
-  return 'ollama';
+  throw new Error('LLM_PROVIDER must be one of: ollama, gemini, or openai.');
+}
+
+function isProviderConfigured() {
+  const provider = getProvider();
+  if (provider === 'ollama') return true;
+  const apiKey = provider === 'gemini' ? process.env.GEMINI_API_KEY : process.env.OPENAI_API_KEY;
+  const configuredKey = apiKey?.trim();
+  return Boolean(configuredKey && configuredKey !== 'your_gemini_api_key_here');
 }
 
 function getGeminiClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     throw new Error('GEMINI_API_KEY is not configured in server/.env');
   }
@@ -18,7 +27,7 @@ function getGeminiClient() {
 }
 
 function getOpenAIClient() {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
     throw new Error('OPENAI_API_KEY is not configured in server/.env');
   }
@@ -199,6 +208,7 @@ Answer concisely using only the context above. Cite each factual claim with inli
 
 module.exports = {
   getProvider,
+  isProviderConfigured,
   generateEmbedding,
   generateEmbeddingsBatch,
   generateAnswer,

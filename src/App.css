@@ -1129,6 +1129,278 @@
   font-size: 14px;
 }
 
+.pdf-chat-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+}
+
+.pdf-chat-launcher {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: #4b7bec;
+  box-shadow: 0 8px 24px #172b4d40;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.pdf-chat-launcher:hover {
+  background: #2457aa;
+  transform: translateY(-2px);
+}
+
+.pdf-chat-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - 32px));
+  height: min(570px, calc(100dvh - 110px));
+  min-height: 320px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid #d9deea;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 16px 48px #172b4d30;
+}
+
+.pdf-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.pdf-chat-avatar {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #edf3ff;
+  color: #2457aa;
+}
+
+.pdf-chat-heading {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pdf-chat-heading strong {
+  color: #222222;
+  font-size: 14px;
+}
+
+.pdf-chat-heading span {
+  overflow: hidden;
+  color: #777777;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-chat-icon-button {
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #e1e4eb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #555555;
+  cursor: pointer;
+}
+
+.pdf-chat-icon-button:hover:not(:disabled) {
+  background: #f5f7fb;
+}
+
+.pdf-chat-icon-button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.pdf-chat-library {
+  display: flex;
+  gap: 7px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.pdf-chat-library select {
+  min-width: 0;
+  flex: 1;
+  padding: 7px 9px;
+  border: 1px solid #dddddd;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #333333;
+  font: inherit;
+  font-size: 12px;
+}
+
+.pdf-chat-delete:hover:not(:disabled) {
+  border-color: #ecc0c0;
+  background: #fff1f1;
+  color: #a94444;
+}
+
+.pdf-chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 11px;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.pdf-chat-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: #777777;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pdf-chat-empty strong {
+  color: #333333;
+  font-size: 14px;
+}
+
+.pdf-chat-message {
+  max-width: 90%;
+  align-self: flex-start;
+  padding: 10px 12px;
+  border: 1px solid #eeeeee;
+  border-radius: 5px 12px 12px;
+  background: #f7f7f7;
+  color: #333333;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pdf-chat-message.user {
+  align-self: flex-end;
+  border-color: #d7e4ff;
+  border-radius: 12px 5px 12px 12px;
+  background: #edf3ff;
+}
+
+.pdf-chat-message p {
+  margin: 0;
+}
+
+.pdf-chat-sources {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #dddddd;
+  white-space: normal;
+}
+
+.pdf-chat-sources summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #2457aa;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.pdf-chat-source {
+  display: grid;
+  gap: 3px;
+  padding: 7px 0 0;
+  color: #555555;
+  font-size: 11px;
+}
+
+.pdf-chat-source span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.pdf-chat-pending {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #777777;
+  font-size: 12px;
+}
+
+.pdf-chat-error {
+  margin: 0;
+  padding: 8px 12px;
+  background: #fff1f1;
+  color: #a94444;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pdf-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 11px;
+  border-top: 1px solid #eeeeee;
+}
+
+.pdf-chat-form input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 11px;
+  border: 1px solid #dddddd;
+  border-radius: 9px;
+  color: #333333;
+  font: inherit;
+  font-size: 13px;
+}
+
+.pdf-chat-form input:focus {
+  border-color: #4b7bec;
+  outline: 2px solid #4b7bec22;
+}
+
+.pdf-chat-form button {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: #4b7bec;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.pdf-chat-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

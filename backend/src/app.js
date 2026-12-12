@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errorHandler.js'
 import { notFound } from './middleware/notFound.js'
 import aiRoutes from './routes/aiRoutes.js'
 import authRoutes from './routes/authRoutes.js'
+import pdfAiRoutes from './routes/pdfAiRoutes.js'
 import taskRoutes from './routes/taskRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 
@@ -36,6 +37,7 @@ app.get('/api/health', (_request, response) => {
 })
 app.use('/api/ai', aiRoutes)
 app.use('/api/auth', authRoutes)
+app.use('/api/pdf-ai', pdfAiRoutes)
 app.use('/api/tasks', taskRoutes)
 app.use('/api/users', userRoutes)
 app.use(notFound)

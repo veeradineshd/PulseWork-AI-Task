@@ -76,6 +76,11 @@ describe('Authentication routes', () => {
 })
 
 describe('Task CRUD routes', () => {
+  test('requires an authenticated session for PDF assistant access', async () => {
+    const response = await request(app).get('/api/pdf-ai/health')
+    expect(response.status).toBe(401)
+  })
+
   async function createAuthenticatedAgent() {
     const agent = request.agent(app)
     await agent.post('/api/auth/register').send({
@@ -85,6 +90,54 @@ describe('Task CRUD routes', () => {
     })
     return agent
   }
+
+  test('proxies authenticated PDF assistant requests with the internal service token', async () => {
+    const agent = await createAuthenticatedAgent()
+    const originalFetch = globalThis.fetch
+    const originalServiceUrl = process.env.PDF_AI_SERVICE_URL
+    const originalInternalToken = process.env.PDF_AI_INTERNAL_TOKEN
+    process.env.PDF_AI_SERVICE_URL = 'https://pdf-service.example'
+    process.env.PDF_AI_INTERNAL_TOKEN = 'test-internal-token'
+    globalThis.fetch = async (url, options) => {
+      expect(options.headers.get('x-pdf-ai-token')).toBe('test-internal-token')
+      if (String(url) === 'https://pdf-service.example/api/health') {
+        return new Response(JSON.stringify({ status: 'ok', provider: 'openai' }), {
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+
+      expect(String(url)).toBe('https://pdf-service.example/api/pdfs/upload')
+      expect(options.duplex).toBe('half')
+      const uploadChunks = []
+      for await (const chunk of options.body) uploadChunks.push(chunk)
+      expect(Buffer.concat(uploadChunks).toString()).toContain('sample.pdf')
+      return new Response(JSON.stringify({ message: 'PDF received.' }), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      })
+    }
+
+    try {
+      const response = await agent.get('/api/pdf-ai/health')
+      expect(response.status).toBe(200)
+      expect(response.body.provider).toBe('openai')
+
+      const upload = await agent
+        .post('/api/pdf-ai/pdfs/upload')
+        .attach('pdf', Buffer.from('%PDF-1.4'), {
+          filename: 'sample.pdf',
+          contentType: 'application/pdf',
+        })
+      expect(upload.status).toBe(201)
+      expect(upload.body.message).toBe('PDF received.')
+    } finally {
+      globalThis.fetch = originalFetch
+      if (originalServiceUrl === undefined) delete process.env.PDF_AI_SERVICE_URL
+      else process.env.PDF_AI_SERVICE_URL = originalServiceUrl
+      if (originalInternalToken === undefined) delete process.env.PDF_AI_INTERNAL_TOKEN
+      else process.env.PDF_AI_INTERNAL_TOKEN = originalInternalToken
+    }
+  })
 
   const taskPayload = {
     title: 'Automated test task',

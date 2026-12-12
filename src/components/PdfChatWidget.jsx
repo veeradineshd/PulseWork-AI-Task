@@ -32,6 +32,7 @@ export default function PdfChatWidget() {
   const [pdfs, setPdfs] = useState([])
   const [selectedPdfId, setSelectedPdfId] = useState('')
   const [provider, setProvider] = useState('')
+  const [providerConfigured, setProviderConfigured] = useState(null)
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([])
   const [error, setError] = useState('')
@@ -45,8 +46,6 @@ export default function PdfChatWidget() {
     if (!isOpen) return undefined
 
     let active = true
-    setLoadingLibrary(true)
-    setError('')
     Promise.all([
       requestPdfApi('/health'),
       requestPdfApi('/pdfs'),
@@ -54,6 +53,7 @@ export default function PdfChatWidget() {
       .then(([health, library]) => {
         if (!active) return
         setProvider(health.provider || '')
+        setProviderConfigured(health.providerConfigured)
         setPdfs(library.pdfs || [])
       })
       .catch((requestError) => {
@@ -136,6 +136,16 @@ export default function PdfChatWidget() {
 
   const activePdf = pdfs.find((pdf) => pdf._id === selectedPdfId)
 
+  function toggleWidget() {
+    if (isOpen) {
+      setIsOpen(false)
+      return
+    }
+    setLoadingLibrary(true)
+    setError('')
+    setIsOpen(true)
+  }
+
   return (
     <div className="pdf-chat-widget">
       {isOpen && (
@@ -144,7 +154,11 @@ export default function PdfChatWidget() {
             <span className="pdf-chat-avatar"><Bot size={19} /></span>
             <div className="pdf-chat-heading">
               <strong>PDF assistant</strong>
-              <span>{provider ? `Powered by ${provider}` : 'Ask questions about your PDFs'}</span>
+              <span>
+                {providerConfigured === false
+                  ? `${provider} API key is missing on the server`
+                  : provider ? `Powered by ${provider}` : 'Ask questions about your PDFs'}
+              </span>
             </div>
             <button
               className="pdf-chat-icon-button"
@@ -254,7 +268,7 @@ export default function PdfChatWidget() {
       <button
         className={`pdf-chat-launcher${isOpen ? ' is-open' : ''}`}
         type="button"
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={toggleWidget}
         aria-label={isOpen ? 'Close PDF assistant' : 'Open PDF assistant'}
         aria-expanded={isOpen}
       >

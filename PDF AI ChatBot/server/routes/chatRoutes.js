@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { generateEmbedding, generateAnswer } = require('../services/aiService');
 const { searchRelevantChunks } = require('../services/vectorService');
 
@@ -11,6 +12,11 @@ router.post('/', async (req, res) => {
 
     if (!question || typeof question !== 'string' || !question.trim()) {
       return res.status(400).json({ error: 'Please provide a valid question.' });
+    }
+    if (pdfId !== null && pdfId !== undefined && (
+      typeof pdfId !== 'string' || !mongoose.Types.ObjectId.isValid(pdfId)
+    )) {
+      return res.status(400).json({ error: 'Please select a valid PDF.' });
     }
 
     // 1. Embed the user's question
